@@ -358,8 +358,25 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
 .tkDots i{width:9px;height:9px;border-radius:50%;background:var(--g)}
 .tkDots i.u{background:#e3ebe6}
 .tkT .meta{font-size:11px;color:var(--sub);margin-bottom:8px}
-.tkT .acts{display:flex;gap:6px}
-.tkT .acts button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px;font:700 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.tkT .deal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;font-size:13px}
+.tkT .deal b{font-size:15px;color:var(--ink,#1d2b24)}
+.tkT .deal .per{color:var(--sub);font-size:11.5px}
+.tkBadge{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:#eef3f0;color:var(--gd)}
+.tkBadge.sp{background:#fff3e0;color:#b45309}
+.tkBadge.pu{background:#e8f0fe;color:#1d4ed8}
+.tkChk{border:1.5px solid #f0b27a;background:#fffaf3;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.tkChk h4{margin:0 0 6px;font-size:14px;color:#b45309;display:flex;align-items:center;gap:6px}
+.tkChk h4 span{background:#b45309;color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+.tkChk .it{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed #f3d3b0;padding:8px 0}
+.tkChk .it:first-of-type{border-top:0}
+.tkChk .it .tx{flex:1;min-width:0;font-size:12.5px;line-height:1.5}
+.tkChk .it .tx b{font-size:13.5px}
+.tkChk .it .tx small{display:block;color:var(--sub);font-size:11px}
+.tkChk .it button{flex:none;border:1.5px solid #f0b27a;background:#fff;border-radius:10px;padding:5px 9px;font:700 11.5px inherit;font-family:inherit;color:#b45309;cursor:pointer}
+.tkChk details{margin-top:4px;font-size:12px;color:var(--sub)}
+.tkT .acts{display:flex;flex-wrap:wrap;gap:6px}
+.tkT .acts .rc{flex:1 1 100%;padding:7px 6px;font-size:12px;color:var(--gd);background:#f6faf8}
+.tkT .acts button{flex:1 1 0;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px;font:700 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
 .tkT .acts .use{flex:2;background:var(--g);border-color:var(--g);color:#fff}
 .tkT .acts .use:disabled{background:#cfd8d3;border-color:#cfd8d3}
 .tkSheet .bx{max-height:92vh;overflow:auto}
@@ -703,6 +720,7 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
     <div class="card">
       <div class="tkTop"><h3>🎫 回数券</h3><button class="tkSellBtn" onclick="tkOpenSell()">＋ 回数券を販売</button></div>
       <div class="tkStats" id="tkStats"></div>
+      <div id="tkChecks"></div>
       <div class="cuSearch"><input id="tkQ" type="search" placeholder="🔍 お名前・かな・電話で探す" oninput="tkRender()"></div>
       <div class="kanaBar" id="tkKana"></div>
       <div class="cuChips" id="tkChips">
@@ -1977,11 +1995,51 @@ let TK_ALL = [], TK_FILTER = "active", TK_KANA = "", TK_SELL = {};
 function toHira(s){ return String(s||"").replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
 function kanaRow(k){ const c = toHira(k).trim().charAt(0); if(!c) return "他"; const r = KANA_ROWS.find(x=>x[1].includes(c)); return r ? r[0] : "他"; }
 function custLabel(c){ return c ? (c.full_name || c.nickname || "（名前なし）") : "（不明）"; }
+let TK_V3 = true, TK_CHECKS = [], TK_PAYS_BIG = [];
 async function loadTickets(){
-  const { data, error } = await sb.from("tickets").select("id, member_id, kind, total, left_count, price, issued_at, expires_at, paid_method, paid_at, note").order("issued_at",{ascending:false}).limit(2000);
-  if(error){ document.getElementById("tkAdmin").innerHTML = '<p class="notice">読み込めませんでした</p>'; return; }
-  TK_ALL = data || [];
+  const base = "id, member_id, kind, total, left_count, price, issued_at, expires_at, paid_method, paid_at, note";
+  let r = await sb.from("tickets").select(base + ", per_use, rental_fee").order("issued_at",{ascending:false}).limit(2000);
+  if(r.error){ TK_V3 = false; r = await sb.from("tickets").select(base).order("issued_at",{ascending:false}).limit(2000); }
+  if(r.error){ document.getElementById("tkAdmin").innerHTML = '<p class="notice">読み込めませんでした</p>'; return; }
+  TK_ALL = r.data || [];
   tkRender();
+  loadTkChecks();
+}
+/* ---- 要確認（決済と照らし合わせ） ---- */
+async function loadTkChecks(){
+  TK_CHECKS = [];
+  if(TK_V3){ const { data } = await sb.from("ticket_checks").select("*").eq("status","open").order("happened_on",{ascending:true,nullsFirst:false}); TK_CHECKS = data || []; }
+  const { data: pays } = await sb.from("payments").select("id, member_id, amount, method, paid_at, ticket_id, memo").gte("amount", 10000).order("paid_at",{ascending:false}).limit(300);
+  TK_PAYS_BIG = pays || [];
+  tkChecksRender();
+}
+function tkAutoChecks(){
+  const CM = {}; (typeof CUSTS!=="undefined"?CUSTS:[]).forEach(c=>CM[c.id]=c);
+  const out = [];
+  // 1万円以上の支払いなのに、どの回数券にもひもづいていない
+  TK_PAYS_BIG.filter(p=>!p.ticket_id).forEach(p=>out.push({ who: custLabel(CM[p.member_id]), d: p.paid_at, amount: p.amount, method: p.method, detail: "1万円以上の支払いですが、回数券にひもづいていません（回数券なら「＋販売」で登録）" }));
+  // 回数券なのに支払いの記録（日付・方法）がない
+  TK_ALL.filter(t=>t.left_count>0 && !t.paid_at && !t.paid_method).forEach(t=>out.push({ who: custLabel(CM[t.member_id]), d: t.issued_at, amount: t.price, method: "", detail: `${t.kind||"回数券"} ${t.total}回券：いつ・何円・どの方法で払ったかの記録がありません（「修正」で入れられます）` }));
+  return out;
+}
+function tkChecksRender(){
+  const el = document.getElementById("tkChecks"); if(!el) return;
+  const auto = tkAutoChecks();
+  const n = TK_CHECKS.length + auto.length;
+  if(!n){ el.innerHTML = ""; return; }
+  const m = x => x ? ((TK_PAYS.find(p=>p[0]===x)||[0,x])[1]) : "";
+  const line = (c, btn) => `<div class="it"><div class="tx"><b>${esc(c.who||"（不明）")}</b>　${c.d?String(c.d).slice(0,10):""}${c.amount!=null?" ・ "+yen(c.amount):""}${c.method?" ・ "+esc(m(c.method)):""}<small>${esc(c.detail)}</small></div>${btn||""}</div>`;
+  el.innerHTML = `<div class="tkChk"><h4>⚠️ 要確認 <span>${n}件</span></h4>` +
+    TK_CHECKS.map(c=>line({who:c.who, d:c.happened_on, amount:c.amount, method:c.method, detail:c.detail}, `<button onclick="tkCheckDone(${c.id})">確認した</button>`)).join("") +
+    (auto.length ? `<details ${TK_CHECKS.length?"":"open"}><summary>アプリが自動で見つけたもの（${auto.length}件）</summary>${auto.map(c=>line(c,"")).join("")}</details>` : "") +
+    `</div>`;
+}
+async function tkCheckDone(id){
+  const c = TK_CHECKS.find(x=>x.id===id); if(!c) return;
+  const a = prompt(`「${c.who}」の確認結果をひとことで（例：10回券だった・重複だった）`, "");
+  if(a===null) return;
+  try{ await tkRpc("owner_check_resolve", { p_id:id, p_answer:a }); toast("確認済みにしました"); loadTkChecks(); }
+  catch(e){ toast("できませんでした：" + e.message); }
 }
 function tkFilter(f){ TK_FILTER = f; document.querySelectorAll("#tkChips button").forEach(b=>b.classList.toggle("act", b.dataset.f===f)); tkRender(); }
 function tkKanaPick(k){ TK_KANA = (TK_KANA===k ? "" : k); tkRender(); }
@@ -2026,11 +2084,20 @@ function tkRender(){
         const used = t.total - t.left_count;
         const dots = t.total<=30 ? `<div class="tkDots">${Array.from({length:t.total},(_,i)=>`<i class="${i<used?"u":""}"></i>`).join("")}</div>` : "";
         const pay = t.paid_method ? (TK_PAYS.find(p=>p[0]===t.paid_method)||[0,t.paid_method])[1] : "";
-        const meta = [ t.price!=null ? yen(t.price) : "", pay, t.paid_at ? "支払 "+String(t.paid_at).slice(0,10) : (t.issued_at ? "発行 "+String(t.issued_at).slice(0,10) : ""), t.expires_at ? "期限 "+String(t.expires_at).slice(0,10) : "" ].filter(Boolean).join(" ・ ");
+        const meta = [ pay, t.paid_at ? "支払 "+String(t.paid_at).slice(0,10) : (t.issued_at ? "発行 "+String(t.issued_at).slice(0,10) : ""), t.expires_at ? "期限 "+String(t.expires_at).slice(0,10) : "", t.note||"" ].filter(Boolean).join(" ・ ");
+        const std = (TK_PRICE[t.kind]||{})[t.total];
+        const pu = t.per_use||1;
+        const deal = `<div class="deal">${t.price!=null?`<b>${yen(t.price)}</b>`:`<b style="color:#b45309">金額の記録なし</b>`}<span>／ ${t.total}回券</span>`+
+          (t.price!=null && t.total ? `<span class="per">（1回あたり ${yen(Math.round(t.price/t.total))}）</span>` : "") +
+          (t.price!=null && std!==undefined && std!==t.price ? `<span class="tkBadge sp">特別料金（今の定価 ${yen(std)}）</span>` : (t.price!=null && std===undefined ? `<span class="tkBadge sp">特別プラン</span>` : "")) +
+          (pu>1 ? `<span class="tkBadge pu">1回で${pu}回分</span>` : "") + (t.rental_fee ? `<span class="tkBadge">出張レンタル代 ${yen(t.rental_fee)}</span>` : "") + `</div>`;
+        const useBtns = pu>1
+          ? `<button class="use" ${t.left_count>=pu?"":"disabled"} onclick="tkUse(${t.id},${pu})">✓ ${pu}回使う（親子）</button><button ${t.left_count>0?"":"disabled"} onclick="tkUse(${t.id},1)">1人で1回</button>`
+          : `<button class="use" ${t.left_count>0?"":"disabled"} onclick="tkUse(${t.id},1)">✓ 1回使う</button>`;
         return `<div class="tkT ${t.left_count<=2&&t.left_count>0?"low":""}"><div class="row1"><div class="kind">${esc(t.kind||"回数券")} ${t.total}回券</div><div class="left">${t.left_count}<small>/ ${t.total}回</small></div></div>
-          ${dots}<div class="meta">${esc(meta)}</div>
-          <div class="acts"><button class="use" ${t.left_count>0?"":"disabled"} onclick="tkUse(${t.id})">✓ 1回使う</button>
-          <button onclick="tkUndo(${t.id})">戻す</button><button onclick="tkSetLeft(${t.id},${t.left_count},${t.total})">修正</button></div></div>`;
+          ${deal}${dots}<div class="meta">${esc(meta)}</div>
+          <div class="acts">${useBtns}
+          <button onclick="tkUndo(${t.id})">戻す</button><button onclick="tkEdit(${t.id})">修正</button><button class="rc" onclick="tkReceipt(${t.id})">🧾 領収書を発行</button></div></div>`;
       }).join("") + `</div>`;
   });
   html += "</div>";
@@ -2038,14 +2105,24 @@ function tkRender(){
 }
 async function tkRpc(fn, args){
   const { data, error } = await sb.rpc(fn, args);
-  if(error) throw new Error(/function .* does not exist|Could not find/.test(error.message) ? "準備のSQL（tickets_v2.sql）がまだです" : error.message);
+  if(error) throw new Error(/function .* does not exist|Could not find/.test(error.message) ? "準備のSQL（tickets_v3.sql）がまだです" : error.message);
   return data;
 }
-async function tkUse(id){
-  const t = TK_ALL.find(x=>x.id===id); if(!t) return;
-  if(!confirm(`${t.kind||"回数券"}を1回使いますか？（残り ${t.left_count} → ${t.left_count-1}回）`)) return;
-  try{ const left = await tkRpc("owner_ticket_use", { p_ticket:id, p_booking:null }); toast(`1回使いました（残り${left}回）${left===1?"。残り1回のお知らせメールを送りました":""}`); loadTickets(); if(typeof cuLoadExtra==="function") cuLoadExtra(); }
-  catch(e){ toast("できませんでした：" + e.message); }
+async function tkUse(id, n){
+  const t = TK_ALL.find(x=>x.id===id); if(!t) return; n = n || 1;
+  if(!confirm(`${t.kind||"回数券"}を${n}回分使いますか？（残り ${t.left_count} → ${t.left_count-n}回）`)) return;
+  try{
+    const args = TK_V3 ? { p_ticket:id, p_booking:null, p_count:n } : { p_ticket:id, p_booking:null };
+    const left = await tkRpc("owner_ticket_use", args);
+    toast(`${n}回分使いました（残り${left}回）`);
+    if(t.rental_fee>0 && confirm(`今日は出張でしたか？\nOK＝レンタルスペース代 ${yen(t.rental_fee)} を経費（地代家賃・現金）に記録します\nキャンセル＝スタジオなので記録しない`)){
+      const CM = (CUSTS||[]).find(c=>c.id===t.member_id);
+      try{ const d = await kkCall({ action:"expense", date: jstDate(new Date()), cat:"地代家賃", place:"現金", memo:`レンタルスペース（${CM?custLabel(CM):""}さん出張）`, amount:t.rental_fee });
+        toast(d.ok ? `レンタル代 ${yen(t.rental_fee)} を経費に記録しました` : "経費の記録に失敗：" + d.error); }
+      catch(e){ toast("経費の記録に失敗：" + e.message); }
+    }
+    loadTickets(); if(typeof cuLoadExtra==="function") cuLoadExtra();
+  }catch(e){ toast("できませんでした：" + e.message); }
 }
 async function tkUndo(id){
   try{ const left = await tkRpc("owner_ticket_undo", { p_ticket:id }); toast(`直前の1回を戻しました（残り${left}回）`); loadTickets(); }
@@ -2059,6 +2136,95 @@ async function tkSetLeft(id, left, total){
   catch(e){ toast("直せませんでした：" + e.message); }
 }
 function tkKindChanged(){ /* v2では販売シートで選びます */ }
+/* 🧾 領収書 */
+function rcCfg(){ let c={}; try{ c = JSON.parse(localStorage.getItem("gait_rc")||"{}"); }catch(e){}
+  return Object.assign({ shop:"リラクゼーション＆ピラティス gait", owner:"宗田 修斗", addr:"岡山県岡山市北区内山下2丁目", tel:"", reg:"" }, c); }
+let RC_NO = 0;
+function tkReceipt(id){
+  const t = TK_ALL.find(x=>x.id===id); if(!t) return;
+  const c = (CUSTS||[]).find(x=>x.id===t.member_id); const R = rcCfg();
+  const d = t.paid_at ? String(t.paid_at).slice(0,10) : jstDate(new Date());
+  const cashBig = (!t.paid_method || t.paid_method==="cash") && (t.price||0) >= 50000;
+  document.getElementById("tkSheetBx").innerHTML = `
+    <h4>🧾 領収書を発行</h4>
+    <label class="l">宛名</label><input id="rcTo" value="${esc(c?custLabel(c):"")}">
+    <div class="two"><div><label class="l">金額（税込）</label><input id="rcAmt" type="number" inputmode="numeric" value="${t.price!=null?t.price:""}"></div>
+      <div><label class="l">日付（受け取った日）</label><input id="rcDate" type="date" value="${d}"></div></div>
+    <label class="l">但し書き</label><input id="rcFor" value="${esc((t.kind||"回数券")+" "+t.total+"回券代として")}">
+    <label class="l">支払い方法</label><select id="rcMethod">${TK_PAYS.map(p=>`<option value="${p[0]}" ${(t.paid_method||"cash")===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select>
+    ${cashBig?`<p class="finePrint" style="color:#b45309">⚠️ 現金で5万円以上の領収書には収入印紙（200円）を貼る必要があります。カード・PayPayで受け取った場合は不要です。</p>`:""}
+    <details style="margin-top:8px"><summary style="font-size:12.5px;cursor:pointer">お店の情報（最初の1回だけ確認）</summary>
+      <label class="l">屋号</label><input id="rcShop" value="${esc(R.shop)}">
+      <label class="l">発行者</label><input id="rcOwner" value="${esc(R.owner)}">
+      <label class="l">住所</label><input id="rcAddr" value="${esc(R.addr)}">
+      <label class="l">電話（任意）</label><input id="rcTel" value="${esc(R.tel)}">
+      <label class="l">登録番号（インボイス・あれば T＋13桁）</label><input id="rcReg" value="${esc(R.reg)}" placeholder="T1234567890123">
+    </details>
+    <div class="acts" style="margin-top:14px"><button onclick="tkCloseSell()">やめる</button><button class="pri" onclick="rcIssue(${t.id})">領収書を開く（印刷・PDF保存）</button></div>`;
+  document.getElementById("tkSheet").classList.add("show");
+}
+function rcIssue(id){
+  const g = k => document.getElementById(k).value.trim();
+  const R = { shop:g("rcShop"), owner:g("rcOwner"), addr:g("rcAddr"), tel:g("rcTel"), reg:g("rcReg") };
+  try{ localStorage.setItem("gait_rc", JSON.stringify(R)); }catch(e){}
+  const amt = parseInt(g("rcAmt")||"0",10); if(!amt){ toast("金額を入れてください"); return; }
+  const to = g("rcTo"), dt = g("rcDate"), forTx = g("rcFor"); const m = g("rcMethod");
+  const mName = (TK_PAYS.find(p=>p[0]===m)||[0,""])[1];
+  const tax = Math.floor(amt*10/110);
+  const no = "R" + dt.replace(/-/g,"") + "-" + id;
+  const [y,mo,da] = dt.split("-");
+  const w = window.open("", "_blank");
+  if(!w){ toast("ポップアップが止められました。もう一度押してください"); return; }
+  w.document.write(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>領収書 ${esc(to)}様</title>
+<style>@page{size:A5 landscape;margin:12mm}body{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:#111;margin:0;padding:24px;background:#fff}
+.r{max-width:720px;margin:auto;border:1.5px solid #333;padding:28px 34px}h1{text-align:center;letter-spacing:.6em;font-size:26px;margin:0 0 18px}
+.top{display:flex;justify-content:space-between;font-size:13px}.to{font-size:20px;border-bottom:1px solid #333;padding:0 8px 4px;margin:14px 0 18px;display:inline-block;min-width:60%}
+.amt{font-size:30px;font-weight:700;text-align:center;border:1px solid #333;background:#f6f6f6;padding:10px;margin:6px 0}.for{margin:12px 0 4px;font-size:14px}
+.sub{font-size:12.5px;color:#333;margin:2px 0}.iss{margin-top:20px;text-align:right;font-size:13.5px;line-height:1.7}.iss b{font-size:16px}
+.stamp{display:inline-block;width:60px;height:60px;border:1px dashed #aaa;font-size:10px;color:#999;text-align:center;line-height:60px;margin-left:10px;vertical-align:middle}
+.bar{text-align:center;margin:18px}.bar button{font-size:16px;padding:10px 26px;border-radius:10px;border:0;background:#2f6b4f;color:#fff}@media print{.bar{display:none}body{padding:0}}</style></head><body>
+<div class="bar"><button onclick="print()">印刷 / PDFで保存</button></div>
+<div class="r"><h1>領収書</h1><div class="top"><span>No. ${esc(no)}</span><span>${+y}年${+mo}月${+da}日</span></div>
+<div class="to">${esc(to)}　様</div>
+<div class="amt">¥ ${amt.toLocaleString("ja-JP")} −</div>
+<div class="for">但し　${esc(forTx)}</div>
+<div class="sub">上記正に領収いたしました。（お支払い方法：${esc(mName)}）</div>
+${R.reg?`<div class="sub">内訳　10%対象 ¥${amt.toLocaleString("ja-JP")}（うち消費税 ¥${tax.toLocaleString("ja-JP")}）</div>`:""}
+<div class="iss"><b>${esc(R.shop)}</b><br>${esc(R.addr)}${R.tel?"<br>TEL "+esc(R.tel):""}${R.reg?"<br>登録番号 "+esc(R.reg):""}<br>${esc(R.owner)}<span class="stamp">印</span></div></div>
+</body></html>`);
+  w.document.close(); tkCloseSell();
+}
+/* 券の中身を直す（昔の値段・回数の人／移行） */
+function tkEdit(id){
+  const t = TK_ALL.find(x=>x.id===id); if(!t) return;
+  if(!TK_V3){ tkSetLeft(id, t.left_count, t.total); return; }
+  const c = (CUSTS||[]).find(x=>x.id===t.member_id);
+  const d = v => v ? String(v).slice(0,10) : "";
+  document.getElementById("tkSheetBx").innerHTML = `
+    <h4>✏️ 回数券を直す</h4>
+    <div style="font-weight:800;font-size:16px;margin-bottom:6px">${esc(custLabel(c))} さん</div>
+    <label class="l">種類（自由に書けます）</label><input id="teKind" value="${esc(t.kind||"")}">
+    <div class="two"><div><label class="l">何回券</label><input id="teTotal" type="number" inputmode="numeric" value="${t.total}"></div>
+      <div><label class="l">今の残り</label><input id="teLeft" type="number" inputmode="numeric" value="${t.left_count}"></div></div>
+    <label class="l">金額（この方が実際に払った額）</label><input id="tePrice" type="number" inputmode="numeric" value="${t.price!=null?t.price:""}" placeholder="例：105000">
+    <label class="l">支払い方法</label><select id="teMethod"><option value="">（記録なし）</option>${TK_PAYS.map(p=>`<option value="${p[0]}" ${t.paid_method===p[0]?"selected":""}>${p[1]}</option>`).join("")}</select>
+    <div class="two"><div><label class="l">支払った日</label><input id="tePaid" type="date" value="${d(t.paid_at)}"></div>
+      <div><label class="l">有効期限</label><input id="teExp" type="date" value="${d(t.expires_at)}"></div></div>
+    <div class="two"><div><label class="l">1回で使う数</label><select id="tePer"><option value="1" ${(t.per_use||1)===1?"selected":""}>1回（ふつう）</option><option value="2" ${(t.per_use||1)===2?"selected":""}>2回（親子など）</option></select></div>
+      <div><label class="l">出張のレンタル代</label><input id="teRent" type="number" inputmode="numeric" value="${t.rental_fee||0}"></div></div>
+    <label class="l">メモ</label><input id="teNote" value="${esc(t.note||"")}" placeholder="例：副業時代からの料金・旧価格">
+    <div class="acts" style="margin-top:14px"><button onclick="tkCloseSell()">やめる</button><button class="pri" onclick="tkEditSave(${t.id})">保存する</button></div>`;
+  document.getElementById("tkSheet").classList.add("show");
+}
+async function tkEditSave(id){
+  const g = k => document.getElementById(k).value;
+  const num = k => { const v = g(k); return v==="" ? null : parseInt(v,10); };
+  try{
+    await tkRpc("owner_ticket_update", { p_ticket:id, p_kind:g("teKind"), p_total:num("teTotal"), p_left:num("teLeft"), p_price:num("tePrice"),
+      p_method:g("teMethod"), p_paid_at:g("tePaid")||null, p_expires:g("teExp")||null, p_per_use:num("tePer")||1, p_rental_fee:num("teRent")||0, p_note:g("teNote")||null });
+    tkCloseSell(); toast("回数券を直しました"); loadTickets();
+  }catch(e){ toast("保存できませんでした：" + e.message); }
+}
 function tkOpenSell(mid){
   const exp = new Date(); exp.setMonth(exp.getMonth()+6);
   TK_SELL = { mid: mid||"", kind:"整体×ピラティス", total:10, price: TK_PRICE["整体×ピラティス"][10], method:"cash", paid: jstDate(new Date()), exp: jstDate(exp), note:"" };
