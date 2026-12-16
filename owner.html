@@ -323,6 +323,65 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
 @media(min-width:880px){ .cuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px} .cuGrid .cuCard{margin-bottom:0} }
 @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 .ownNav button .bdgNew{background:#e67e22!important;color:#fff!important;margin-left:4px}
+/* ===== 回数券（v2・12/16） ===== */
+.kanaBar{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.kanaBar button{flex:0 0 auto;min-width:36px;height:34px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:700 13px/1 inherit;color:var(--ink);cursor:pointer;font-family:inherit}
+.kanaBar button.act{background:var(--gd);border-color:var(--gd);color:#fff}
+.kanaBar button:disabled{opacity:.3;cursor:default}
+.tkTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tkTop h3{margin:0}
+.tkSellBtn{border:none;background:var(--g);color:#fff;border-radius:12px;padding:10px 14px;font:800 13.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(46,158,114,.25)}
+.tkStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tkStats div{background:var(--gxl);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.tkStats b{display:block;font-size:19px;line-height:1.2;color:var(--gd)}
+.tkStats span{font-size:11px;color:var(--sub)}
+.tkGroup{font-size:12px;font-weight:800;color:var(--sub);margin:12px 2px 6px;letter-spacing:.1em}
+.tkGrid{display:grid;gap:8px}
+@media(min-width:880px){.tkGrid{grid-template-columns:1fr 1fr}}
+.tkCard{border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:#fff}
+.tkCard.low{border-color:#f0b27a;box-shadow:0 0 0 2px #fdebd0 inset}
+.tkCard.zero{opacity:.62}
+.tkCard .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tkCard .ava{width:38px;height:38px;border-radius:12px;background:var(--gl);color:var(--gd);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.tkCard .nm{font-weight:800;font-size:15px;line-height:1.25}
+.tkCard .nm small{display:block;font-weight:500;font-size:11px;color:var(--sub)}
+.tkCard .hd .sp{flex:1;min-width:0}
+.tkCard .hd button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:700 12px inherit;font-family:inherit;cursor:pointer;color:var(--gd)}
+.tkT{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.tkT:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.tkT .row1{display:flex;align-items:baseline;gap:8px}
+.tkT .kind{font-size:12px;color:var(--sub);flex:1;min-width:0}
+.tkT .left{font-size:26px;font-weight:800;color:var(--gd);line-height:1}
+.tkT .left small{font-size:12px;color:var(--sub);font-weight:600;margin-left:2px}
+.tkT.low .left{color:#d35400}
+.tkDots{display:flex;flex-wrap:wrap;gap:3px;margin:7px 0 8px}
+.tkDots i{width:9px;height:9px;border-radius:50%;background:var(--g)}
+.tkDots i.u{background:#e3ebe6}
+.tkT .meta{font-size:11px;color:var(--sub);margin-bottom:8px}
+.tkT .acts{display:flex;gap:6px}
+.tkT .acts button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px;font:700 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.tkT .acts .use{flex:2;background:var(--g);border-color:var(--g);color:#fff}
+.tkT .acts .use:disabled{background:#cfd8d3;border-color:#cfd8d3}
+.tkSheet .bx{max-height:92vh;overflow:auto}
+.tkSheet label.l{display:block;font-size:11.5px;font-weight:800;color:var(--sub);margin:12px 0 6px}
+.tkSheet .pick{display:flex;flex-wrap:wrap;gap:6px}
+.tkSheet .pick button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.tkSheet .pick button.on{background:var(--g);border-color:var(--g);color:#fff}
+.tkSheet .pick button small{display:block;font-size:10.5px;font-weight:600;opacity:.8}
+.tkSheet input,.tkSheet select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 11px;font-size:15px;font-family:inherit;background:#fff}
+.tkSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tkSheet .sum{background:var(--gxl);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:13px;line-height:1.7}
+.tkSheet .sum b{font-size:18px;color:var(--gd)}
+.tkCustHits{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:11px;margin-top:6px;display:none}
+.tkCustHits div{padding:9px 11px;border-bottom:1px solid var(--gxl);cursor:pointer;font-size:14px}
+.tkCustHits div small{color:var(--sub);margin-left:6px}
+.tkCustHits div:hover{background:var(--gxl)}
+/* ===== 2段階認証（12/16） ===== */
+.mfaQr{display:flex;justify-content:center;margin:10px 0}
+.mfaQr img{width:190px;height:190px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.mfaCode{letter-spacing:.5em;text-align:center;font-size:24px!important;font-weight:800}
+.mfaSecret{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--gxl);border-radius:8px;padding:6px 8px;word-break:break-all;margin:6px 0}
+.lockNote{font-size:12px;color:var(--warn);margin-top:8px;display:none}
 </style>
 </head>
 <body>
@@ -332,10 +391,29 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
     <h1>gait オーナー管理</h1>
     <p class="s">リラクゼーション＆ピラティス gait ｜ オーナー・スタッフ専用</p>
     <div class="errBox" id="authErr"></div>
-    <div class="field"><label>メールアドレス</label><input type="email" id="liEmail" autocomplete="email"></div>
-    <div class="field"><label>パスワード</label><input type="password" id="liPw" autocomplete="current-password"></div>
-    <button class="btn" id="liBtn" onclick="doLogin()">ログイン</button>
-    <p class="finePrint" style="margin-top:12px">このページはオーナー権限のあるアカウントのみ利用できます</p>
+    <div id="liStep1">
+      <div class="field"><label>メールアドレス</label><input type="email" id="liEmail" autocomplete="email"></div>
+      <div class="field"><label>パスワード</label><input type="password" id="liPw" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn" id="liBtn" onclick="doLogin()">ログイン</button>
+    </div>
+    <div id="liStepMfa" style="display:none">
+      <p style="font-size:13.5px;margin-bottom:6px">🔐 <b>2段階認証</b><br><span style="font-size:12px;color:var(--sub)">認証アプリ（Googleの「Authenticator」など）に出ている<b>6桁の数字</b>を入れてください</span></p>
+      <div class="field"><input id="liCode" class="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" onkeydown="if(event.key==='Enter')mfaVerify()"></div>
+      <button class="btn" id="liCodeBtn" onclick="mfaVerify()">確認してはじめる</button>
+      <button class="btn ghost" onclick="doLogout()">別のアカウントでログイン</button>
+    </div>
+    <div id="liStepEnroll" style="display:none">
+      <p style="font-size:13.5px;margin-bottom:4px">🔐 <b>2段階認証を設定します（最初の1回だけ）</b></p>
+      <p style="font-size:12px;color:var(--sub);text-align:left">① スマホに「Google Authenticator」（認証アプリ）を入れる<br>② アプリの「＋」→「QRコードをスキャン」で下のQRを読む<br>③ アプリに出た6桁を入れる</p>
+      <div class="mfaQr"><img id="mfaQrImg" alt="2段階認証のQRコード"></div>
+      <p style="font-size:11px;color:var(--sub)">QRが読めないときは、この文字をアプリに手入力：</p>
+      <div class="mfaSecret" id="mfaSecret"></div>
+      <div class="field"><input id="liEnrollCode" class="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" onkeydown="if(event.key==='Enter')mfaEnrollVerify()"></div>
+      <button class="btn" id="liEnrollBtn" onclick="mfaEnrollVerify()">設定を完了する</button>
+      <button class="btn ghost" onclick="doLogout()">やめる</button>
+    </div>
+    <p class="lockNote" id="lockNote"></p>
+    <p class="finePrint" style="margin-top:12px">このページはオーナー権限のあるアカウントのみ利用できます。一度ログインした端末（スマホ・iPad・パソコン）では、ログアウトするまで次回から入力は不要です。</p>
   </div>
 </div>
 
@@ -440,11 +518,12 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
         <button data-f="next" onclick="cuFilter('next')">📅 次回予約あり</button>
         <button data-f="away" onclick="cuFilter('away')">⏳ 60日以上来ていない</button>
       </div>
+      <div class="kanaBar" id="cuKana"></div>
       <div class="cuMeta"><span id="cuHit"></span>
         <select id="cuSort" onchange="cuRender()">
+          <option value="kana" selected>あいうえお順</option>
           <option value="last">最終来店が新しい順</option>
           <option value="visits">来店回数が多い順</option>
-          <option value="kana">名前（カナ）順</option>
           <option value="new">登録が新しい順</option>
         </select></div>
       <div id="custList" class="cuGrid"><p class="notice">読み込み中…</p></div>
@@ -622,16 +701,18 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
 
     <div class="ownTab" id="ot-money">
     <div class="card">
-      <h3>🎫 回数券の管理（ワンタップ消化）</h3>
-      <div id="tkAdmin"><p class="notice">読み込み中…</p></div>
-      <div class="fRow" style="margin-top:12px">
-        <select id="tkNewCust" style="flex:1"></select>
-        <select id="tkNewKind" onchange="tkKindChanged()"><option>整体×ピラティス</option><option>全身整体</option></select>
-        <select id="tkNewType"></select>
-        <select id="tkPayMethod"><option value="現金">現金</option><option value="クレカ">カード(Airペイ)</option><option value="PayPay">PayPay</option><option value="銀行振込">振込</option><option value="paypay送金">PayPay送金</option></select>
-        <button class="btn" style="width:auto;padding:8px 14px" onclick="tkIssue()">発行</button>
+      <div class="tkTop"><h3>🎫 回数券</h3><button class="tkSellBtn" onclick="tkOpenSell()">＋ 回数券を販売</button></div>
+      <div class="tkStats" id="tkStats"></div>
+      <div class="cuSearch"><input id="tkQ" type="search" placeholder="🔍 お名前・かな・電話で探す" oninput="tkRender()"></div>
+      <div class="kanaBar" id="tkKana"></div>
+      <div class="cuChips" id="tkChips">
+        <button class="act" data-f="active" onclick="tkFilter('active')">使用中</button>
+        <button data-f="low" onclick="tkFilter('low')">残り2回以下</button>
+        <button data-f="zero" onclick="tkFilter('zero')">使い切り</button>
+        <button data-f="all" onclick="tkFilter('all')">すべて</button>
       </div>
-      <p class="finePrint">価格は自動設定：整体×ピラティス 4回¥28,800／10回¥69,000／20回¥132,000／30回¥189,000、全身整体 4回¥20,800／10回¥50,000／20回¥96,000／30回¥138,000（有効期限6ヶ月）。発行すると、その金額が売上としてスプレッドシートにも入ります。</p>
+      <div id="tkAdmin"><p class="notice">読み込み中…</p></div>
+      <p class="finePrint">「✓ 1回使う」で1回減ります（間違えたら「戻す」）。残り1回になると、宗田さんのGmailに「【gait】回数券 残り1回」が届きます。販売すると、支払い（日付・金額・支払い方法）も一緒に記録され、売上のスプレッドシートにも入ります。</p>
     </div>
 
     <div class="card">
@@ -720,6 +801,7 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
 </div>
 
 <div class="tlPop" id="tlPop" onclick="if(event.target===this)tlClose()"><div class="bx" id="tlPopBx"></div></div>
+<div class="tlPop tkSheet" id="tkSheet" onclick="if(event.target===this)tkCloseSell()"><div class="bx" id="tkSheetBx"></div></div>
 <div id="toast"><div class="lic">gait</div><div><div class="tt">gait オーナー管理</div><div class="tm" id="toastMsg"></div></div></div>
 <script>
 const SB_URL = "https://pizzhyvqptkhigwwhorp.supabase.co";
@@ -825,11 +907,71 @@ function openGcal(startsAt, menuName, durationMin, staffName){
   window.open(gcalUrl(startsAt, menuName, durationMin, staffName), "_blank");
 }
 
+/* ===== ログイン（パスワード → 2段階認証）・失敗が続いたらロック ===== */
+const LOCK_KEY = "gait_owner_lock";
+function lockState(){ try{ return JSON.parse(localStorage.getItem(LOCK_KEY)||'{"n":0,"until":0}'); }catch(e){ return {n:0,until:0}; } }
+function lockSave(o){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(o)); }catch(e){} }
+function lockCheck(){
+  const o = lockState(); const ms = o.until - Date.now();
+  const el = document.getElementById("lockNote");
+  if(ms > 0){ el.style.display="block"; el.textContent = `入力の失敗が続いたため、あと${Math.ceil(ms/60000)}分ロックしています。`; return false; }
+  el.style.display="none"; return true;
+}
+function lockFail(){
+  const o = lockState(); o.n = (o.n||0) + 1;
+  if(o.n >= 5){ const step = Math.min(o.n - 4, 6); o.until = Date.now() + [0,15,30,60,180,720,1440][step]*60000; }   // 5回目から15分→30分→1時間→…最大24時間
+  lockSave(o); lockCheck();
+}
+function lockOk(){ lockSave({n:0,until:0}); }
+function liShow(step){ ["liStep1","liStepMfa","liStepEnroll"].forEach(id=>document.getElementById(id).style.display = (id===step?"block":"none")); }
 async function doLogin(){
-  authErr();
+  authErr(); if(!lockCheck()) return;
+  const btn = document.getElementById("liBtn"); btn.disabled = true;
   const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("liEmail").value.trim(), password: document.getElementById("liPw").value });
-  if(error){ authErr("ログインできませんでした"); return; }
+  btn.disabled = false;
+  if(error){ lockFail(); authErr("メールアドレスかパスワードが違います"); return; }
+  document.getElementById("liPw").value = "";
   await enterApp();
+}
+let MFA_FACTOR = null, MFA_ENROLL = null;
+async function mfaGate(){
+  // 戻り値 true＝2段階認証まで済んでいる
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal && aal.currentLevel === "aal2") return true;
+  const { data: f } = await sb.auth.mfa.listFactors();
+  const totp = (f && f.totp || []).find(x=>x.status==="verified");
+  document.getElementById("scrLogin").style.display="flex";
+  document.getElementById("scrApp").style.display="none";
+  if(totp){ MFA_FACTOR = totp.id; liShow("liStepMfa"); setTimeout(()=>document.getElementById("liCode").focus(),50); return false; }
+  // まだ登録していない → 登録画面
+  const old = (f && f.all || []).filter(x=>x.status!=="verified");
+  for(const x of old){ try{ await sb.auth.mfa.unenroll({ factorId: x.id }); }catch(e){} }
+  const { data: en, error } = await sb.auth.mfa.enroll({ factorType:"totp", friendlyName:"gait オーナー " + new Date().toISOString().slice(0,10) });
+  if(error){ authErr("2段階認証の準備ができませんでした：" + error.message); liShow("liStep1"); return false; }
+  MFA_ENROLL = en.id;
+  document.getElementById("mfaQrImg").src = en.totp.qr_code;
+  document.getElementById("mfaSecret").textContent = en.totp.secret;
+  liShow("liStepEnroll"); return false;
+}
+async function mfaVerify(){
+  authErr(); if(!lockCheck()) return;
+  const code = digits(document.getElementById("liCode").value);
+  if(code.length !== 6){ authErr("6桁の数字を入れてください"); return; }
+  const btn = document.getElementById("liCodeBtn"); btn.disabled = true;
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: MFA_FACTOR, code });
+  btn.disabled = false; document.getElementById("liCode").value = "";
+  if(error){ lockFail(); authErr("数字が違います（アプリの最新の6桁を入れてください）"); return; }
+  lockOk(); await enterApp();
+}
+async function mfaEnrollVerify(){
+  authErr(); if(!lockCheck()) return;
+  const code = digits(document.getElementById("liEnrollCode").value);
+  if(code.length !== 6){ authErr("6桁の数字を入れてください"); return; }
+  const btn = document.getElementById("liEnrollBtn"); btn.disabled = true;
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: MFA_ENROLL, code });
+  btn.disabled = false;
+  if(error){ lockFail(); authErr("数字が違います。アプリに出ている最新の6桁を入れてください"); return; }
+  lockOk(); toast("2段階認証の設定が完了しました"); await enterApp();
 }
 async function doLogout(){ await sb.auth.signOut(); location.reload(); }
 
@@ -837,11 +979,16 @@ async function enterApp(){
   const { data: { user } } = await sb.auth.getUser();
   if(!user) return;
   ME = user;
-  const { data: prof } = await sb.from("profiles").select("role").eq("id", user.id).single();
+  // オーナーかどうか（2段階認証前でも判定できる関数を優先）
+  let prof = null;
+  const ro = await sb.rpc("gait_role_owner");
+  if(!ro.error) prof = { role: ro.data ? "owner" : "member" };
+  else { const r = await sb.from("profiles").select("role").eq("id", user.id).single(); prof = r.data; }
   if(!prof || prof.role !== "owner"){
     authErr("このアカウントにはオーナー権限がありません。会員アプリをご利用ください。");
     await sb.auth.signOut(); return;
   }
+  if(!(await mfaGate())) return;
   document.getElementById("scrLogin").style.display="none";
   document.getElementById("scrApp").style.display="block";
   otabInit();
@@ -1272,7 +1419,7 @@ async function loadCusts(){
   const VM = {}; (vv||[]).forEach(v=>VM[v.id]=v);
   CUSTS.forEach(c=>{ const v=VM[c.id]; if(v){ c.visits_offset = v.total_visits; if(v.last_visit_at) c.last_visit_at = v.last_visit_at; } });
   const opts = CUSTS.map(c=>`<option value="${c.id}">${esc(c.nickname||"（名前未設定）")}${c.full_name?"（"+esc(c.full_name)+"）":""}</option>`).join("");
-  ["tkNewCust","payCust","evCust","prCust","ytCust"].forEach(id=>{ document.getElementById(id).innerHTML = opts || "<option value=''>会員がまだいません</option>"; });
+  ["payCust","evCust","prCust","ytCust"].forEach(id=>{ document.getElementById(id).innerHTML = opts || "<option value=''>会員がまだいません</option>"; });
   const { data: cats } = await sb.from("categories").select("*").order("id");
   CATS = cats||[];
   document.getElementById("payCat").innerHTML = CATS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
@@ -1321,6 +1468,7 @@ async function cuLoadExtra(){
   });
   CU_GUESTS = Object.values(G);
 }
+let CU_KANA = "";
 function cuFilter(f){
   CU_FILTER = f;
   document.querySelectorAll("#cuChips button").forEach(b=>b.classList.toggle("act", b.dataset.f === f));
@@ -1351,8 +1499,11 @@ function cuRender(){
     }
   });
   const by = { last:(a,b)=>(b.last||0)-(a.last||0), visits:(a,b)=>b.visits-a.visits,
-               kana:(a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,"ja"), new:(a,b)=>String(b.created||"").localeCompare(String(a.created||"")) };
-  rows.sort(by[sort]||by.last);
+               kana:(a,b)=>toHira(a.kana||a.name).localeCompare(toHira(b.kana||b.name),"ja"), new:(a,b)=>String(b.created||"").localeCompare(String(a.created||"")) };
+  const haveRows = new Set(rows.map(r=>kanaRow(r.kana||r.name)));
+  document.getElementById("cuKana").innerHTML = KANA_ROWS.map(x=>x[0]).concat(["他"]).map(k=>`<button class="${CU_KANA===k?"act":""}" ${haveRows.has(k)?"":"disabled"} onclick="CU_KANA=(CU_KANA==='${k}'?'':'${k}');cuRender()">${k}</button>`).join("");
+  if(CU_KANA) rows = rows.filter(r=>kanaRow(r.kana||r.name)===CU_KANA);
+  rows.sort(by[sort]||by.kana);
   document.getElementById("cuCount").textContent = all + "人";
   document.getElementById("cuHit").textContent = rows.length + "人を表示";
   document.getElementById("custList").innerHTML = rows.length ? rows.slice(0,300).map(r=>{
@@ -1469,7 +1620,7 @@ async function openCust(id){
       visits: Math.max(CUR.visits_offset||0, CUR._past||0), first: CUR._first, last: CUR._last || (CUR.last_visit_at ? new Date(CUR.last_visit_at).getTime() : null),
       next: CUR._next, tel: CUR.tel, hist,
       extra: `<div style="font-size:12.5px;line-height:1.8;margin-bottom:8px">${badge}${CUR.kana?` ｜ ${esc(CUR.kana)}`:""}${CUR.dob?` ｜ 生年月日 ${esc(CUR.dob)}`:""}${tkTxt?"<br>"+tkTxt:""}${pay?"<br>"+pay:""}</div>`,
-      acts: `<button onclick="otab('kaikei')">🧾 会計</button><button onclick="otab('money');document.getElementById('tkNewCust').value='${id}'">🎫 回数券</button><button onclick="document.getElementById('soDate')&&document.getElementById('soDate').scrollIntoView({behavior:'smooth',block:'center'})">🩺 SOAP</button>` });
+      acts: `<button onclick="otab('kaikei')">🧾 会計</button><button onclick="otab('money');tkOpenSell('${id}')">🎫 回数券を販売</button><button onclick="document.getElementById('soDate')&&document.getElementById('soDate').scrollIntoView({behavior:'smooth',block:'center'})">🩺 SOAP</button>` });
   }
   document.getElementById("cdName").textContent = (CUR.nickname||"") + (CUR.full_name?"（"+CUR.full_name+"）":"");
   document.getElementById("cdChief").value = CUR.chief_complaint||"";
@@ -1818,52 +1969,148 @@ async function ownerCancel(id){
   }catch(e){}
 }
 
+/* ============ 🎫 回数券（v2・12/16） ============ */
+const TK_PAYS = [["cash","現金"],["airpay_card","カード(Airペイ)"],["paypay","PayPay"],["bank","銀行振込"],["paypay_send","PayPay送金"]];
+const TK_PAY_SHEET = { cash:"現金", airpay_card:"クレカ", paypay:"PayPay", bank:"銀行振込", paypay_send:"paypay送金" };
+const KANA_ROWS = [["あ","あいうえおぁぃぅぇぉゔ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをん"]];
+let TK_ALL = [], TK_FILTER = "active", TK_KANA = "", TK_SELL = {};
+function toHira(s){ return String(s||"").replace(/[ァ-ヶ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+function kanaRow(k){ const c = toHira(k).trim().charAt(0); if(!c) return "他"; const r = KANA_ROWS.find(x=>x[1].includes(c)); return r ? r[0] : "他"; }
+function custLabel(c){ return c ? (c.full_name || c.nickname || "（名前なし）") : "（不明）"; }
 async function loadTickets(){
-  const { data } = await sb.from("tickets").select("*, profiles(nickname)").gt("left_count",-1).order("issued_at",{ascending:false}).limit(30);
-  document.getElementById("tkAdmin").innerHTML = (data&&data.length) ? data.filter(t=>t.left_count>0||true).map(t=>
-    `<div class="bkRow"><div><div class="d">${esc(t.profiles?.nickname||"")} さん</div><div class="m">${esc(t.kind)} ｜ 残り <b style="color:var(--gd)">${t.left_count}</b>/${t.total}回 ｜ 期限 ${t.expires_at||"—"}</div></div>
-     <div style="display:flex;gap:6px">${t.left_count>0?`<button class="btn" style="width:auto;padding:8px 12px;font-size:12px" onclick="tkUse(${t.id},${t.left_count})">✓ 1回消化</button>`:""}<button class="cxBtn" onclick="tkUndo(${t.id},${t.left_count},${t.total})">取消</button></div></div>`).join("")
-    : '<p class="notice">発行済みの回数券はありません</p>';
+  const { data, error } = await sb.from("tickets").select("id, member_id, kind, total, left_count, price, issued_at, expires_at, paid_method, paid_at, note").order("issued_at",{ascending:false}).limit(2000);
+  if(error){ document.getElementById("tkAdmin").innerHTML = '<p class="notice">読み込めませんでした</p>'; return; }
+  TK_ALL = data || [];
+  tkRender();
 }
-async function tkUse(id, left){
-  const { error } = await sb.from("tickets").update({ left_count: left-1 }).eq("id", id);
-  if(error){ toast("記録できませんでした"); return; }
-  await sb.from("ticket_uses").insert({ ticket_id: id });
-  toast(`本日の1回消化を記録しました（残り${left-1}回）`); loadTickets();
+function tkFilter(f){ TK_FILTER = f; document.querySelectorAll("#tkChips button").forEach(b=>b.classList.toggle("act", b.dataset.f===f)); tkRender(); }
+function tkKanaPick(k){ TK_KANA = (TK_KANA===k ? "" : k); tkRender(); }
+function tkRender(){
+  const CM = {}; (typeof CUSTS!=="undefined"?CUSTS:[]).forEach(c=>CM[c.id]=c);
+  const today = jstDate(new Date());
+  // お客さまごとにまとめる
+  const G = {};
+  TK_ALL.forEach(t=>{ (G[t.member_id] = G[t.member_id] || { c: CM[t.member_id], list: [] }).list.push(t); });
+  let groups = Object.entries(G).map(([mid,g])=>{
+    const live = g.list.filter(t=>t.left_count>0 && !(t.expires_at && String(t.expires_at).slice(0,10) < today));
+    const left = live.reduce((a,t)=>a+t.left_count,0);
+    return { mid, c:g.c, name:custLabel(g.c), kana: toHira(g.c?.kana||""), tel: g.c?.tel||"", list:g.list, live, left };
+  });
+  // 集計
+  const act = groups.filter(g=>g.left>0);
+  const low = act.filter(g=>g.left<=2);
+  const leftSum = act.reduce((a,g)=>a+g.left,0);
+  document.getElementById("tkStats").innerHTML =
+    `<div><b>${act.length}人</b><span>回数券を使用中</span></div><div><b>${low.length}人</b><span>残り2回以下</span></div><div><b>${leftSum}回</b><span>残りの合計</span></div>`;
+  // 絞り込み
+  const q = (document.getElementById("tkQ").value||"").trim(); const qh = toHira(q).toLowerCase(); const qd = digits(q);
+  if(q) groups = groups.filter(g=> (g.name+" "+g.kana+" "+(g.c?.nickname||"")).toLowerCase().includes(qh) || toHira(g.name).includes(qh) || (qd.length>=3 && digits(g.tel).includes(qd)));
+  groups = groups.filter(g=> TK_FILTER==="active" ? g.left>0 : TK_FILTER==="low" ? (g.left>0 && g.left<=2) : TK_FILTER==="zero" ? g.left===0 : true);
+  // あいうえお
+  const rowsHave = new Set(groups.map(g=>kanaRow(g.kana||g.name)));
+  document.getElementById("tkKana").innerHTML = KANA_ROWS.map(r=>r[0]).concat(["他"]).map(k=>
+    `<button class="${TK_KANA===k?"act":""}" ${rowsHave.has(k)?"":"disabled"} onclick="tkKanaPick('${k}')">${k}</button>`).join("");
+  if(TK_KANA) groups = groups.filter(g=>kanaRow(g.kana||g.name)===TK_KANA);
+  groups.sort((a,b)=>(a.kana||toHira(a.name)).localeCompare(b.kana||toHira(b.name),"ja"));
+  if(!groups.length){ document.getElementById("tkAdmin").innerHTML = '<p class="notice">該当するお客さまがいません。</p>'; return; }
+  let html = "", cur = "";
+  groups.forEach(g=>{
+    const r = kanaRow(g.kana||g.name);
+    if(r!==cur){ if(cur) html += "</div>"; html += `<div class="tkGroup">${r==="他"?"その他":r+"行"}</div><div class="tkGrid">`; cur = r; }
+    const show = (TK_FILTER==="zero"||TK_FILTER==="all") ? g.list.slice(0,3) : (g.live.length ? g.live : g.list.slice(0,1));
+    const cls = g.left===0 ? "zero" : (g.left<=2 ? "low" : "");
+    html += `<div class="tkCard ${cls}"><div class="hd"><div class="ava">${esc(g.name.slice(0,1))}</div>
+      <div class="sp"><div class="nm">${esc(g.name)}<small>${esc(g.c?.kana||"")}</small></div></div>
+      <button onclick="tkOpenSell('${g.mid}')">＋販売</button></div>` +
+      show.map(t=>{
+        const used = t.total - t.left_count;
+        const dots = t.total<=30 ? `<div class="tkDots">${Array.from({length:t.total},(_,i)=>`<i class="${i<used?"u":""}"></i>`).join("")}</div>` : "";
+        const pay = t.paid_method ? (TK_PAYS.find(p=>p[0]===t.paid_method)||[0,t.paid_method])[1] : "";
+        const meta = [ t.price!=null ? yen(t.price) : "", pay, t.paid_at ? "支払 "+String(t.paid_at).slice(0,10) : (t.issued_at ? "発行 "+String(t.issued_at).slice(0,10) : ""), t.expires_at ? "期限 "+String(t.expires_at).slice(0,10) : "" ].filter(Boolean).join(" ・ ");
+        return `<div class="tkT ${t.left_count<=2&&t.left_count>0?"low":""}"><div class="row1"><div class="kind">${esc(t.kind||"回数券")} ${t.total}回券</div><div class="left">${t.left_count}<small>/ ${t.total}回</small></div></div>
+          ${dots}<div class="meta">${esc(meta)}</div>
+          <div class="acts"><button class="use" ${t.left_count>0?"":"disabled"} onclick="tkUse(${t.id})">✓ 1回使う</button>
+          <button onclick="tkUndo(${t.id})">戻す</button><button onclick="tkSetLeft(${t.id},${t.left_count},${t.total})">修正</button></div></div>`;
+      }).join("") + `</div>`;
+  });
+  html += "</div>";
+  document.getElementById("tkAdmin").innerHTML = html;
 }
-async function tkUndo(id, left, total){
-  if(left>=total){ toast("取り消せる消化がありません"); return; }
-  const { data: uses } = await sb.from("ticket_uses").select("id").eq("ticket_id", id).eq("undone", false).order("id",{ascending:false}).limit(1);
-  if(uses && uses.length) await sb.from("ticket_uses").update({undone:true}).eq("id", uses[0].id);
-  await sb.from("tickets").update({ left_count: left+1 }).eq("id", id);
-  toast(`直前の消化を取り消しました（残り${left+1}回）`); loadTickets();
+async function tkRpc(fn, args){
+  const { data, error } = await sb.rpc(fn, args);
+  if(error) throw new Error(/function .* does not exist|Could not find/.test(error.message) ? "準備のSQL（tickets_v2.sql）がまだです" : error.message);
+  return data;
 }
-function tkKindChanged(){
-  const kind = document.getElementById("tkNewKind").value;
-  const sel = document.getElementById("tkNewType");
-  sel.innerHTML = Object.keys(TK_PRICE[kind]||{}).map(n=>`<option value="${n}">${n}回（¥${TK_PRICE[kind][n].toLocaleString()}）</option>`).join("");
+async function tkUse(id){
+  const t = TK_ALL.find(x=>x.id===id); if(!t) return;
+  if(!confirm(`${t.kind||"回数券"}を1回使いますか？（残り ${t.left_count} → ${t.left_count-1}回）`)) return;
+  try{ const left = await tkRpc("owner_ticket_use", { p_ticket:id, p_booking:null }); toast(`1回使いました（残り${left}回）${left===1?"。残り1回のお知らせメールを送りました":""}`); loadTickets(); if(typeof cuLoadExtra==="function") cuLoadExtra(); }
+  catch(e){ toast("できませんでした：" + e.message); }
 }
-async function tkIssue(){
-  const memberId = document.getElementById("tkNewCust").value;
-  if(!memberId){ toast("会員がいません"); return; }
-  const kind = document.getElementById("tkNewKind").value;
-  const total = parseInt(document.getElementById("tkNewType").value);
-  const price = TK_PRICE[kind][total];
-  if(price === undefined){ toast(`${kind} に ${total}回券の設定がありません`); return; }
+async function tkUndo(id){
+  try{ const left = await tkRpc("owner_ticket_undo", { p_ticket:id }); toast(`直前の1回を戻しました（残り${left}回）`); loadTickets(); }
+  catch(e){ toast("戻せませんでした：" + e.message); }
+}
+async function tkSetLeft(id, left, total){
+  const v = prompt(`正しい残り回数を入れてください（0〜${total}）`, String(left));
+  if(v===null) return; const n = parseInt(v,10);
+  if(isNaN(n) || n<0 || n>total){ toast("0〜"+total+"の数字で入れてください"); return; }
+  try{ const l = await tkRpc("owner_ticket_set_left", { p_ticket:id, p_left:n }); toast(`残りを${l}回に直しました`); loadTickets(); }
+  catch(e){ toast("直せませんでした：" + e.message); }
+}
+function tkKindChanged(){ /* v2では販売シートで選びます */ }
+function tkOpenSell(mid){
   const exp = new Date(); exp.setMonth(exp.getMonth()+6);
-  const { error } = await sb.from("tickets").insert({ member_id: memberId, kind, total, left_count: total, price, expires_at: jstDate(exp) });
-  if(error){ toast("発行できませんでした"); return; }
-  toast(`${kind} ${total}回券（¥${price.toLocaleString()}）を発行しました`); loadTickets();
-  // 回数券の売上もスプレッドシートへ（支払方法は「回数券・売上」タブの選択。未設定なら現金）
+  TK_SELL = { mid: mid||"", kind:"整体×ピラティス", total:10, price: TK_PRICE["整体×ピラティス"][10], method:"cash", paid: jstDate(new Date()), exp: jstDate(exp), note:"" };
+  tkSellDraw(); document.getElementById("tkSheet").classList.add("show");
+}
+function tkCloseSell(){ document.getElementById("tkSheet").classList.remove("show"); }
+function tkSellSet(k, v){ TK_SELL[k] = v; if(k==="kind"||k==="total"){ const p = (TK_PRICE[TK_SELL.kind]||{})[TK_SELL.total]; if(p!==undefined) TK_SELL.price = p; if(p===undefined && k==="kind"){ TK_SELL.total = 10; TK_SELL.price = TK_PRICE[TK_SELL.kind][10]; } } tkSellDraw(); }
+function tkCustSearch(q){
+  const box = document.getElementById("tkCustHits"); const qh = toHira(q).trim().toLowerCase(); const qd = digits(q);
+  if(!qh){ box.style.display="none"; return; }
+  const hits = (CUSTS||[]).filter(c=>c.role!=="owner" && ((custLabel(c)+" "+toHira(c.kana||"")+" "+(c.nickname||"")).toLowerCase().includes(qh) || toHira(custLabel(c)).includes(qh) || (qd.length>=3 && digits(c.tel).includes(qd))))
+    .sort((a,b)=>toHira(a.kana||custLabel(a)).localeCompare(toHira(b.kana||custLabel(b)),"ja")).slice(0,30);
+  box.innerHTML = hits.length ? hits.map(c=>`<div onclick="tkSellSet('mid','${c.id}')">${esc(custLabel(c))}<small>${esc(c.kana||"")}${c.tel?" ・ "+esc(c.tel):""}</small></div>`).join("") : '<div style="cursor:default;color:var(--sub)">見つかりません（顧客タブで追加できます）</div>';
+  box.style.display = "block";
+}
+function tkSellDraw(){
+  const S = TK_SELL; const c = (CUSTS||[]).find(x=>String(x.id)===String(S.mid));
+  const kinds = Object.keys(TK_PRICE);
+  const counts = Object.keys(TK_PRICE[S.kind]||{}).map(Number);
+  const fee = Math.round(S.price * ({airpay_card:0.0324, paypay:0.0198}[S.method]||0));
+  document.getElementById("tkSheetBx").innerHTML = `
+    <h4>🎫 回数券を販売</h4>
+    <label class="l">お客さま</label>
+    ${c ? `<div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">${esc(custLabel(c))} さん</b><button class="btn sub" style="width:auto;padding:6px 12px" onclick="tkSellSet('mid','')">変える</button></div>`
+        : `<input placeholder="お名前・かな・電話で探す" oninput="tkCustSearch(this.value)" autofocus><div class="tkCustHits" id="tkCustHits"></div>`}
+    <label class="l">種類</label><div class="pick">${kinds.map(k=>`<button class="${S.kind===k?"on":""}" onclick="tkSellSet('kind','${k}')">${k}</button>`).join("")}</div>
+    <label class="l">回数</label><div class="pick">${counts.map(n=>`<button class="${S.total===n?"on":""}" onclick="tkSellSet('total',${n})">${n}回<small>${yen(TK_PRICE[S.kind][n])}</small></button>`).join("")}</div>
+    <label class="l">金額（税込・変更できます）</label><input type="number" inputmode="numeric" value="${S.price}" onchange="TK_SELL.price=parseInt(this.value||0,10);tkSellDraw()">
+    <label class="l">支払い方法</label><div class="pick">${TK_PAYS.map(p=>`<button class="${S.method===p[0]?"on":""}" onclick="tkSellSet('method','${p[0]}')">${p[1]}</button>`).join("")}</div>
+    <div class="two"><div><label class="l">支払った日</label><input type="date" value="${S.paid}" onchange="TK_SELL.paid=this.value"></div>
+      <div><label class="l">有効期限</label><input type="date" value="${S.exp}" onchange="TK_SELL.exp=this.value"></div></div>
+    <label class="l">メモ（任意）</label><input value="${esc(S.note)}" placeholder="例：2回目の購入・紹介特典" onchange="TK_SELL.note=this.value">
+    <div class="sum">${c?esc(custLabel(c))+" さん｜":""}${esc(S.kind)} <b>${S.total}回券</b>　<b>${yen(S.price)}</b><br>
+      ${(TK_PAYS.find(p=>p[0]===S.method)||[])[1]}${fee?`（手数料 約${yen(fee)}）`:""}・${S.paid} 支払い</div>
+    <div class="acts" style="margin-top:14px"><button onclick="tkCloseSell()">やめる</button><button class="pri" id="tkSellGo" onclick="tkSell()" ${c?"":"disabled"}>この内容で販売する</button></div>`;
+}
+async function tkSell(){
+  const S = TK_SELL; if(!S.mid){ toast("お客さまを選んでください"); return; }
+  if(!(S.price>=0)){ toast("金額を入れてください"); return; }
+  const btn = document.getElementById("tkSellGo"); btn.disabled = true; btn.textContent = "記録中…";
   try{
-    const c = kkCfg(); if(!c.url || !c.tok) return;
-    const cu = (typeof CUSTS!=="undefined"?CUSTS:[]).find(x=>String(x.id)===String(memberId));
-    const who = cu ? (cu.nickname || cu.full_name || "") : "";
-    const method = (document.getElementById("tkPayMethod")||{}).value || "現金";
-    const d = await kkCall({ action:"sale", date: jstDate(new Date()), method, content: `${kind} ${total}回券`, customer: who, category:"スタジオ", source:"", amount: price });
-    toast(d.ok ? `売上も記録しました：${yen(price)}` : "売上の記録に失敗：" + d.error);
-    if(typeof kkSummary==="function") kkSummary();
-  }catch(e){ toast("売上の記録に失敗：" + e.message); }
+    await tkRpc("owner_ticket_sell", { p_member:S.mid, p_kind:S.kind, p_total:S.total, p_price:S.price, p_method:S.method, p_paid_at:S.paid, p_expires:S.exp||null, p_note:S.note||null });
+    tkCloseSell(); toast(`${S.kind} ${S.total}回券（${yen(S.price)}）を販売しました`); loadTickets(); if(typeof cuLoadExtra==="function") cuLoadExtra();
+    try{
+      const c = kkCfg(); if(c.url && c.tok){
+        const cu = (CUSTS||[]).find(x=>String(x.id)===String(S.mid));
+        const d = await kkCall({ action:"sale", date:S.paid, method:TK_PAY_SHEET[S.method]||"現金", content:`${S.kind} ${S.total}回券`, customer: cu?(cu.full_name||cu.nickname||""):"", category:"スタジオ", source:"", amount:S.price });
+        toast(d.ok ? `売上のシートにも記録しました：${yen(S.price)}` : "シートへの記録に失敗：" + d.error);
+        if(typeof kkSummary==="function") kkSummary();
+      }
+    }catch(e){ toast("シートへの記録に失敗：" + e.message); }
+  }catch(e){ toast("販売を記録できませんでした：" + e.message); btn.disabled = false; btn.textContent = "この内容で販売する"; }
 }
 
 const WDN = ["日","月","火","水","木","金","土"];
@@ -2134,10 +2381,11 @@ async function kkTapSale(id, method, monthKey){
 async function kkTapTicket(bid, tid, left){
   const row = document.getElementById("kkRow-"+bid);
   row.querySelectorAll("button").forEach(x=>x.disabled=true);
-  const { error } = await sb.from("tickets").update({ left_count: left-1 }).eq("id", tid);
-  if(error){ toast("消化できませんでした"); row.querySelectorAll("button").forEach(x=>x.disabled=false); return; }
-  kkMarkDone("t"+bid, { left: left-1, at: Date.now() });
-  toast(`回数券を1回消化しました（残り${left-1}回）`);
+  let nl;
+  try{ nl = await tkRpc("owner_ticket_use", { p_ticket: tid, p_booking: (typeof bid==="number"?bid:(parseInt(bid,10)||null)) }); }
+  catch(e){ toast("消化できませんでした：" + e.message); row.querySelectorAll("button").forEach(x=>x.disabled=false); return; }
+  kkMarkDone("t"+bid, { left: nl, at: Date.now() });
+  toast(`回数券を1回消化しました（残り${nl}回）${nl===1?"。残り1回のお知らせメールを送りました":""}`);
   kkToday();
 }
 function kkCustList(){
