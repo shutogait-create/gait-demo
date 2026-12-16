@@ -81,6 +81,9 @@ main{max-width:600px;margin:0 auto;padding:16px}
 .slot.sel{background:var(--g);border-color:var(--g);color:#fff}
 .confirmBox{background:var(--gxl);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.95;margin-bottom:13px}
 .pkRow{display:flex;gap:8px}
+.dobRow{display:flex;gap:6px}
+.dobRow select{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:12px 6px;font-size:16px;font-family:inherit;background:#fff;color:inherit}
+.dobRow select:first-child{flex:1.4}
 .field .pkOpt{flex:1;display:flex;align-items:center;gap:7px;border:1.5px solid #d9e3de;border-radius:10px;padding:11px 12px;font-size:14px;font-weight:700;color:#222;cursor:pointer;margin:0;background:#fff}
 .field .pkOpt input{width:18px;height:18px;margin:0}
 .pkGuide{margin-top:10px;border:1px solid #d9e3de;border-radius:12px;padding:12px;background:#f7faf8;font-size:13px;line-height:1.7}
@@ -203,6 +206,14 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
         <input id="tel" type="tel" inputmode="numeric" placeholder="09012345678" autocomplete="tel">
       </div>
       <div class="field">
+        <label>生年月日</label>
+        <div class="dobRow">
+          <select id="dobY" aria-label="生まれた年"><option value="">年</option></select>
+          <select id="dobM" aria-label="生まれた月"><option value="">月</option></select>
+          <select id="dobD" aria-label="生まれた日"><option value="">日</option></select>
+        </div>
+      </div>
+      <div class="field">
         <label>駐車場のご利用</label>
         <div class="pkRow">
           <label class="pkOpt"><input type="radio" name="pk" value="yes" onchange="pkChange()"><span>利用する</span></label>
@@ -231,7 +242,7 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
       </div>
 
       <label class="chk" id="agreeRow"><input type="checkbox" id="agree"><span>キャンセル・変更の内容に同意します</span></label>
-      <label class="chk" id="rememberRow"><input type="checkbox" id="remember" checked><span>この端末にお名前と電話番号を記憶する（次回から入力なしで予約できます）</span></label>
+      <label class="chk" id="rememberRow"><input type="checkbox" id="remember" checked><span>この端末にお名前・電話番号・生年月日を記憶する（次回から入力なしで予約できます）</span></label>
 
       <button class="btn" id="bkBtn" onclick="submitBooking()">この内容で予約を確定する</button>
       <p class="notice" style="margin-top:9px" id="bkFoot">お支払いは店舗にて。会員登録は不要です。</p>
@@ -388,6 +399,11 @@ function showErr(m){ const e=document.getElementById("err"); e.style.display=m?"
 
 /* ---- この端末を覚えておく（入力を減らすため。端末の中だけに保存します） ---- */
 const MEM = "gait_me_v1";
+// 生年月日：年・月・日を選ぶだけ
+function dobVal(){ const v=["dobY","dobM","dobD"].map(id=>document.getElementById(id).value); return v.every(Boolean) ? v[0]+"-"+String(v[1]).padStart(2,"0")+"-"+String(v[2]).padStart(2,"0") : ""; }
+function dobSet(s){ const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return; document.getElementById("dobY").value=m[1]; document.getElementById("dobM").value=String(+m[2]); dobFillDays(); document.getElementById("dobD").value=String(+m[3]); }
+function dobFillDays(){ const y=document.getElementById("dobY"), m=document.getElementById("dobM"), d=document.getElementById("dobD"); const keep=d.value; const n=(y.value&&m.value)? new Date(+y.value, +m.value, 0).getDate() : 31; d.innerHTML='<option value="">日</option>'; for(let i=1;i<=n;i++){ const o=document.createElement("option"); o.value=i; o.textContent=i+"日"; d.appendChild(o); } if(keep && +keep<=n) d.value=keep; }
+(function(){ const y=document.getElementById("dobY"), m=document.getElementById("dobM"); if(!y) return; const now=new Date().getFullYear(); for(let i=now;i>=1925;i--){ const o=document.createElement("option"); o.value=i; o.textContent=i+"年"; y.appendChild(o); } for(let i=1;i<=12;i++){ const o=document.createElement("option"); o.value=i; o.textContent=i+"月"; m.appendChild(o); } dobFillDays(); y.addEventListener("change",dobFillDays); m.addEventListener("change",dobFillDays); })();
 function memGet(){ try{ return JSON.parse(localStorage.getItem(MEM)||"null"); }catch(e){ return null; } }
 function memSet(v){ try{ localStorage.setItem(MEM, JSON.stringify(v)); }catch(e){} }
 
@@ -619,6 +635,7 @@ function renderConfirm(){
   if(mem){
     if(mem.name && !document.getElementById("nm").value)  document.getElementById("nm").value  = mem.name;
     if(mem.tel  && !document.getElementById("tel").value) document.getElementById("tel").value = mem.tel;
+    if(mem.dob && !dobVal()) dobSet(mem.dob);
   }
   c.scrollIntoView({behavior:"smooth", block:"start"});
 }
@@ -686,6 +703,7 @@ async function submitBooking(){
     tel  = document.getElementById("tel").value.replace(/[^0-9]/g,"");
     if(!name){ showErr("お名前を入力してください"); return; }
     if(tel.length < 10){ showErr("電話番号を正しく入力してください（ハイフンなし）"); return; }
+    if(!dobVal()){ showErr("生年月日を選んでください"); return; }
     if(!pkValue()){ showErr("駐車場をご利用になるかお選びください"); return; }
     if(!document.getElementById("agree").checked){ showErr("キャンセル・変更の内容にご同意ください"); return; }
     btn.disabled = true; btn.textContent = "予約しています…";
@@ -694,7 +712,8 @@ async function submitBooking(){
         btn.disabled = false; btn.textContent = label; delete BUSY[selDate];
         showErr(MOVE_ERR.taken); selSlot = null; renderSlots(); return;
       } }
-    res = await sb.rpc("guest_book", {
+    res = await sb.rpc("guest_book_dob", {
+      p_dob: dobVal(),
       p_name: name, p_tel: tel, p_menu_id: ((MENUS.find(x=>x.id===selMenu)||{}).base_id || selMenu), p_staff_id: staffId,
       p_starts_at: startsAt, p_policy: POLICY_VERSION,
       p_note: (((MENUS.find(x=>x.id===selMenu)||{}).base_id) ? "【回数券利用】" : "") + (pkValue()==="yes" ? "【駐車場利用】" : "【駐車場なし】") + (document.getElementById("note").value.trim() || "") });
@@ -711,7 +730,7 @@ async function submitBooking(){
 
   Object.keys(BUSY).forEach(k=>delete BUSY[k]);
   if(!MOVE) await linkLine(name, tel);   // LINE から開いていれば本人に確認通知が届く
-  if(!MOVE && document.getElementById("remember").checked) memSet({ tel: tel, name: name });
+  if(!MOVE && document.getElementById("remember").checked) memSet({ tel: tel, name: name, dob: dobVal() });
   if(MOVE){ try{ localStorage.removeItem("gait_move"); }catch(e){} }
 
   const m = MENUS.find(x=>x.id===selMenu);
