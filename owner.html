@@ -2193,6 +2193,10 @@ ${R.reg?`<div class="sub">内訳　10%対象 ¥${amt.toLocaleString("ja-JP")}（
 <div class="iss"><b>${esc(R.shop)}</b><br>${esc(R.addr)}${R.tel?"<br>TEL "+esc(R.tel):""}${R.reg?"<br>登録番号 "+esc(R.reg):""}<br>${esc(R.owner)}<span class="stamp">印</span></div></div>
 </body></html>`);
   w.document.close(); tkCloseSell();
+  const dev = /iPad/.test(navigator.userAgent) ? "iPad" : /iPhone|Android/.test(navigator.userAgent) ? "スマホ" : "パソコン";
+  kkCall({ action:"receipt", no, to, amount:amt, forText:forTx, method:mName, date:dt, device:dev, memo:"回数券ID " + id })
+    .then(d => toast(d && d.ok ? `領収書をスプレッドシートに記録しました（${d.kind}）` : "領収書の記録に失敗：" + ((d && d.error) || "")))
+    .catch(e => toast("領収書の記録に失敗：" + e.message));
 }
 /* 券の中身を直す（昔の値段・回数の人／移行） */
 function tkEdit(id){

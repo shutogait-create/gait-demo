@@ -102,6 +102,7 @@ function doPost(e) {
     if (b.action === 'sale')    return json_(addSale_(b));
     if (b.action === 'expense') return json_(addExpense_(b));
     if (b.action === 'notify')  return json_(notifyOwner_(b));
+    if (b.action === 'receipt') return json_(addReceipt_(b));
     return json_({ ok: false, error: '不明な操作です' });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
@@ -357,4 +358,28 @@ function auth_(t) {
 }
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* ---------- 領収書の発行記録（オーナー画面の「🧾 領収書を発行」から） ---------- */
+function addReceipt_(b) {
+  const ss = ss_();
+  let sh = ss.getSheetByName('領収書発行記録');
+  if (!sh) {
+    sh = ss.insertSheet('領収書発行記録');
+    sh.getRange(1, 1, 1, 10).setValues([['発行日時', '領収書No', '宛名', '金額', '但し書き', '支払い方法', '受け取った日', '区分', '発行した端末', 'メモ']]);
+    sh.setFrozenRows(1);
+    sh.getRange('A1:J1').setFontWeight('bold').setBackground('#e6f5ee');
+    sh.setColumnWidth(3, 160); sh.setColumnWidth(5, 260); sh.setColumnWidth(10, 220);
+  }
+  const amount = Math.round(Number(b.amount));
+  if (!amount || amount < 0) throw new Error('金額が不正です');
+  const no = String(b.no || '');
+  let n = 0;
+  if (sh.getLastRow() > 1 && no) sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().forEach(r => { if (String(r[0]) === no) n++; });
+  const kind = n === 0 ? '初回発行' : '再発行（' + (n + 1) + '回目）';
+  const d = parseDate_(b.date) || new Date();
+  sh.appendRow([new Date(), no, String(b.to || ''), amount, String(b.forText || ''), String(b.method || ''), d, kind, String(b.device || ''), String(b.memo || '')]);
+  sh.getRange(sh.getLastRow(), 4).setNumberFormat('¥#,##0');
+  return { ok: true, kind: kind };
 }
