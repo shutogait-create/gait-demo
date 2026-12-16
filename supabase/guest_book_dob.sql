@@ -4,14 +4,11 @@
 --  ② guest_book_dob：今までの guest_book を呼んで、同じ処理の中で生年月日を保存
 --     （同じ電話番号の顧客で生年月日が空なら、そこにも入れる）
 --  ③ booking_customer_age：メール用に年齢を返す（予約時の生年月日も見る）
---  使い方: Supabase → SQL Editor に全文を貼り、13行目の <SECRET> を合言葉に差し替えて Run
---         合言葉＝Apps Script「gait カレンダー連携」の SHARED_SECRET（22行目あたり）と同じ文字
+--  使い方: Supabase → SQL Editor に全文を貼って Run
 -- ============================================================
 create schema if not exists private;
 create table if not exists private.app_settings (key text primary key, value text not null, note text);
-insert into private.app_settings(key, value, note) values
-  ('hook_secret', '<SECRET>', 'Apps Script「gait カレンダー連携」の SHARED_SECRET')
-on conflict (key) do update set value = excluded.value;
+-- 合言葉（hook_secret）はここでは入れない（年齢をメールに載せる部分だけが使う。後で別に登録）
 
 alter table public.bookings add column if not exists guest_dob date;
 
