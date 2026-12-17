@@ -389,6 +389,21 @@ button,.slot,.dayBtn,.menuOpt,.staffOpt,.tile,a.btn,.bkRow button{
 .tkSheet .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tkSheet .sum{background:var(--gxl);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:13px;line-height:1.7}
 .tkSheet .sum b{font-size:18px;color:var(--gd)}
+.btTabs{display:flex;gap:6px;margin:10px 0 6px}
+.btTabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px;font:700 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+.btTabs button.on{background:var(--g);border-color:var(--g);color:#fff}
+.btChart{border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px 4px 2px}
+.btLg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--sub);padding:2px 8px 6px}
+.btLg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.btSt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.btSt th,.btSt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+.btSt th:first-child,.btSt td:first-child{text-align:left;color:var(--sub);font-weight:700}
+.btSt thead th{font-size:11px;color:var(--sub)}
+.btHelp{background:var(--gxl);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12px;line-height:1.75}
+.btHelp b{color:var(--gd)}
+.btRows{max-height:170px;overflow:auto;font-size:12px;margin-top:6px}
+.btRows div{display:flex;gap:8px;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 2px}
+.btRows button{border:0;background:none;color:#b91c1c;font-size:11px;cursor:pointer}
 .tkCustHits{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:11px;margin-top:6px;display:none}
 .tkCustHits div{padding:9px 11px;border-bottom:1px solid var(--gxl);cursor:pointer;font-size:14px}
 .tkCustHits div small{color:var(--sub);margin-left:6px}
@@ -1638,7 +1653,7 @@ async function openCust(id){
       visits: Math.max(CUR.visits_offset||0, CUR._past||0), first: CUR._first, last: CUR._last || (CUR.last_visit_at ? new Date(CUR.last_visit_at).getTime() : null),
       next: CUR._next, tel: CUR.tel, hist,
       extra: `<div style="font-size:12.5px;line-height:1.8;margin-bottom:8px">${badge}${CUR.kana?` ｜ ${esc(CUR.kana)}`:""}${CUR.dob?` ｜ 生年月日 ${esc(CUR.dob)}`:""}${tkTxt?"<br>"+tkTxt:""}${pay?"<br>"+pay:""}</div>`,
-      acts: `<button onclick="otab('kaikei')">🧾 会計</button><button onclick="otab('money');tkOpenSell('${id}')">🎫 回数券を販売</button><button onclick="document.getElementById('soDate')&&document.getElementById('soDate').scrollIntoView({behavior:'smooth',block:'center'})">🩺 SOAP</button>` });
+      acts: `<button onclick="otab('kaikei')">🧾 会計</button><button onclick="otab('money');tkOpenSell('${id}')">🎫 回数券を販売</button><button onclick="btOpen('${id}')">📈 片脚立位</button><button onclick="document.getElementById('soDate')&&document.getElementById('soDate').scrollIntoView({behavior:'smooth',block:'center'})">🩺 SOAP</button>` });
   }
   document.getElementById("cdName").textContent = (CUR.nickname||"") + (CUR.full_name?"（"+CUR.full_name+"）":"");
   document.getElementById("cdChief").value = CUR.chief_complaint||"";
@@ -2136,6 +2151,101 @@ async function tkSetLeft(id, left, total){
   catch(e){ toast("直せませんでした：" + e.message); }
 }
 function tkKindChanged(){ /* v2では販売シートで選びます */ }
+/* 📈 片脚立位時間（記録・グラフ・統計） */
+let BT = { id:null, rows:[], floor:"soft" };
+const btNum = v => (v===null||v===undefined||v==="") ? null : Number(v);
+function btStats(a){
+  a = a.filter(v=>v!==null && !isNaN(v)); const n = a.length; if(!n) return null;
+  const mean = a.reduce((x,y)=>x+y,0)/n; const s = [...a].sort((x,y)=>x-y);
+  const med = n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2;
+  const sd = n>1 ? Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/(n-1)) : 0;
+  const avg = z => z.length ? z.reduce((x,y)=>x+y,0)/z.length : null;
+  return { n, mean, med, sd, min:s[0], max:s[n-1], cv: mean ? sd/mean*100 : 0, first5: avg(a.slice(0,5)), last5: avg(a.slice(-5)) };
+}
+async function btOpen(id){
+  BT.id = id; BT.floor = "soft";
+  document.getElementById("tkSheetBx").innerHTML = '<p class="notice">読み込み中…</p>';
+  document.getElementById("tkSheet").classList.add("show");
+  await btLoad();
+}
+async function btLoad(){
+  const { data, error } = await sb.from("balance_tests").select("*").eq("member_id", BT.id).order("test_date",{ascending:true}).limit(2000);
+  if(error){ document.getElementById("tkSheetBx").innerHTML = `<h4>📈 片脚立位</h4><p class="notice">まだ準備ができていません（SQL balance_tests.sql が必要です）</p><div class="acts"><button onclick="tkCloseSell()">閉じる</button></div>`; return; }
+  BT.rows = data || []; btRender();
+}
+function btChartSvg(rows, kL, kR){
+  const pts = rows.filter(r=>btNum(r[kL])!==null || btNum(r[kR])!==null);
+  if(pts.length < 2) return '<p class="notice" style="margin:14px">記録が2回以上たまるとグラフが出ます</p>';
+  const W=640,H=250,pl=34,pr=10,pt=10,pb=24; const n=pts.length;
+  const maxV = Math.max(60, ...pts.flatMap(r=>[btNum(r[kL])||0, btNum(r[kR])||0])); const top = Math.ceil(maxV/20)*20;
+  const x = i => pl + (W-pl-pr) * (n===1?0.5:i/(n-1)); const y = v => pt + (H-pt-pb) * (1 - v/top);
+  const line = (k,col) => { let d="", pen=false; pts.forEach((r,i)=>{ const v=btNum(r[k]); if(v===null){pen=false;return;} d += (pen?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" "; pen=true; });
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.3" opacity=".45"/>` + pts.map((r,i)=>btNum(r[k])===null?"":`<circle cx="${x(i).toFixed(1)}" cy="${y(btNum(r[k])).toFixed(1)}" r="2.6" fill="${col}"><title>${r.test_date}　${btNum(r[k])}秒</title></circle>`).join(""); };
+  const ma = (k,col) => { let d="", pen=false; pts.forEach((r,i)=>{ const w = pts.slice(Math.max(0,i-4), i+1).map(q=>btNum(q[k])).filter(v=>v!==null); if(w.length<3){pen=false;return;} const v=w.reduce((a,b)=>a+b,0)/w.length; d += (pen?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" "; pen=true; });
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  let grid=""; for(let v=0; v<=top; v+=20) grid += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e5ebe7"/><text x="${pl-5}" y="${y(v)+3.5}" font-size="10" text-anchor="end" fill="#7b8a82">${v}</text>`;
+  const step = Math.max(1, Math.ceil(n/6)); let xl="";
+  pts.forEach((r,i)=>{ if(i%step===0 || i===n-1) xl += `<text x="${x(i)}" y="${H-7}" font-size="9.5" text-anchor="middle" fill="#7b8a82">${String(r.test_date).slice(2,7).replace("-","/")}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${xl}${line(kL,"#2f6b4f")}${line(kR,"#d97706")}${ma(kL,"#2f6b4f")}${ma(kR,"#d97706")}</svg>`;
+}
+function btRender(){
+  const c = (CUSTS||[]).find(x=>x.id===BT.id); const f = BT.floor; const kL = "left_"+f, kR = "right_"+f;
+  const sL = btStats(BT.rows.map(r=>btNum(r[kL]))), sR = btStats(BT.rows.map(r=>btNum(r[kR])));
+  const fx = v => v===null||v===undefined ? "—" : (Math.round(v*10)/10).toFixed(1);
+  const row = (lab,k,u) => `<tr><td>${lab}</td><td>${sL?fx(sL[k])+(u||""):"—"}</td><td>${sR?fx(sR[k])+(u||""):"—"}</td></tr>`;
+  const better = (sL&&sR&&sL.n>=5&&sR.n>=5) ? (Math.abs(sL.cv-sR.cv) < 5 ? "same" : (sL.cv < sR.cv ? "左足" : "右足")) : null;
+  const ex = sL && sL.n>=3 ? `今の左足は<b>平均 ${fx(sL.mean)}秒・標準偏差 ${fx(sL.sd)}秒</b>なので、「だいたい ${fx(Math.max(0,sL.mean-sL.sd))}〜${fx(sL.mean+sL.sd)}秒の間に収まることが多い（おおよそ3回に2回）」という意味です。` : "";
+  const trend = s => (s && s.n>=10) ? `${fx(s.first5)}秒 → ${fx(s.last5)}秒` : "—";
+  const cap = BT.rows.some(r=>[r.left_soft,r.right_soft].some(v=>btNum(v)===60));
+  const today = jstDate(new Date());
+  document.getElementById("tkSheetBx").innerHTML = `
+    <h4>📈 片脚立位時間</h4>
+    <div style="font-weight:800;font-size:16px">${esc(c?custLabel(c):"")} さん <small style="font-weight:600;color:var(--sub)">（記録 ${BT.rows.length}回）</small></div>
+    <label class="l">今日の記録を入れる（秒・空欄は記録なし）</label>
+    <input id="btDate" type="date" value="${today}" style="margin-bottom:8px">
+    <div class="two"><div><input id="btLS" type="number" inputmode="decimal" step="0.01" placeholder="左・柔らかい床"></div><div><input id="btRS" type="number" inputmode="decimal" step="0.01" placeholder="右・柔らかい床"></div></div>
+    <div class="two" style="margin-top:8px"><div><input id="btLH" type="number" inputmode="decimal" step="0.01" placeholder="左・硬い床"></div><div><input id="btRH" type="number" inputmode="decimal" step="0.01" placeholder="右・硬い床"></div></div>
+    <div class="acts" style="margin-top:10px"><button class="pri" onclick="btSave()">保存する</button></div>
+    <div class="btTabs"><button class="${f==="soft"?"on":""}" onclick="BT.floor='soft';btRender()">柔らかい床</button><button class="${f==="hard"?"on":""}" onclick="BT.floor='hard';btRender()">硬い床</button></div>
+    <div class="btChart">${btChartSvg(BT.rows,kL,kR)}<div class="btLg"><span><i style="background:#2f6b4f"></i>左足</span><span><i style="background:#d97706"></i>右足</span><span>点＝毎回の記録／太い線＝直近5回の平均</span></div></div>
+    <table class="btSt"><thead><tr><th></th><th>左足</th><th>右足</th></tr></thead><tbody>
+      <tr><td>記録の回数</td><td>${sL?sL.n:"—"}回</td><td>${sR?sR.n:"—"}回</td></tr>
+      ${row("平均","mean","秒")}${row("中央値","med","秒")}${row("標準偏差","sd","秒")}${row("変動係数","cv","%")}${row("最小","min","秒")}${row("最大","max","秒")}
+      <tr><td>最初の5回 → 直近5回</td><td>${trend(sL)}</td><td>${trend(sR)}</td></tr></tbody></table>
+    <div class="btHelp">
+      <b>平均</b>：全部の記録を足して回数で割った数。<br>
+      <b>中央値</b>：記録を小さい順に並べた真ん中の数。たまたま出た極端な記録に引っぱられにくい。<br>
+      <b>標準偏差</b>：毎回の記録が平均からどれくらい散らばっているか。小さいほど「毎回同じくらい立てる＝安定している」。${ex}<br>
+      <b>変動係数</b>：標準偏差÷平均。平均が違う人どうし・左右どうしで「ばらつきの大きさ」を比べるときに使う。
+      ${better==="same"?`<br>→ いまは<b>左右のばらつきはほぼ同じ</b>です（変動係数の差が5ポイント未満）。`:better?`<br>→ いまは<b>${better}の方がばらつきが小さい</b>（安定している）です。`:""}
+      ${cap && f==="soft"?`<br><small>※ちょうど60秒の記録は「60秒で打ち切った」可能性があり、その時期の平均は実際より低く出ます。</small>`:""}
+    </div>
+    <label class="l">これまでの記録（新しい順）</label>
+    <div class="btRows">${[...BT.rows].reverse().map(r=>`<div><span>${r.test_date}</span><span>柔 左${fx(btNum(r.left_soft))}／右${fx(btNum(r.right_soft))}　硬 左${fx(btNum(r.left_hard))}／右${fx(btNum(r.right_hard))}</span><button onclick="btDel(${r.id},'${r.test_date}')">消す</button></div>`).join("") || "まだありません"}</div>
+    <div class="acts" style="margin-top:12px"><button onclick="btCsv()">CSVで保存（研究用）</button><button onclick="tkCloseSell()">閉じる</button></div>`;
+}
+async function btSave(){
+  const g = k => { const v = document.getElementById(k).value; return v==="" ? null : Number(v); };
+  const rec = { member_id: BT.id, test_date: document.getElementById("btDate").value, left_soft:g("btLS"), right_soft:g("btRS"), left_hard:g("btLH"), right_hard:g("btRH") };
+  if(!rec.test_date){ toast("日付を入れてください"); return; }
+  if([rec.left_soft,rec.right_soft,rec.left_hard,rec.right_hard].every(v=>v===null)){ toast("秒数を1つは入れてください"); return; }
+  if([rec.left_soft,rec.right_soft,rec.left_hard,rec.right_hard].some(v=>v!==null && (v<0 || v>600))){ toast("秒数は0〜600で入れてください"); return; }
+  const old = BT.rows.find(r=>r.test_date===rec.test_date);
+  if(old){ ["left_soft","right_soft","left_hard","right_hard"].forEach(k=>{ if(rec[k]===null) rec[k]=old[k]; }); }
+  const { error } = await sb.from("balance_tests").upsert(rec, { onConflict:"member_id,test_date" });
+  if(error){ toast("保存できませんでした：" + error.message); return; }
+  toast(old ? "同じ日の記録を更新しました" : "記録しました"); btLoad();
+}
+async function btDel(id, d){
+  if(!confirm(d + " の記録を消しますか？")) return;
+  const { error } = await sb.from("balance_tests").delete().eq("id", id);
+  if(error){ toast("消せませんでした：" + error.message); return; } btLoad();
+}
+function btCsv(){
+  const head = "日付,左・柔らかい床,右・柔らかい床,左・硬い床,右・硬い床\n";
+  const body = BT.rows.map(r=>[r.test_date,r.left_soft,r.right_soft,r.left_hard,r.right_hard].map(v=>v===null||v===undefined?"":v).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+head+body], {type:"text/csv"})); a.download = "katakyaku_" + jstDate(new Date()) + ".csv"; a.click();
+}
 /* 🧾 領収書 */
 function rcCfg(){ let c={}; try{ c = JSON.parse(localStorage.getItem("gait_rc")||"{}"); }catch(e){}
   return Object.assign({ shop:"リラクゼーション＆ピラティス gait", owner:"宗田 修斗", addr:"岡山県岡山市北区内山下2丁目", tel:"", reg:"" }, c); }
