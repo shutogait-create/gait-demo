@@ -726,7 +726,12 @@ async function fetchBusy(ds){
   let _iida = _db;   // 飯田のみの日に使う埋まり：飯田の予約と担当未定のアプリ予約だけ（宗田のカレンダー由来は除く）
   try{
     const r2 = await sb.rpc("busy_slots_staff", { p_from: ds+"T00:00:00+09:00", p_to: ds+"T23:59:59+09:00" });
-    if(!r2.error && Array.isArray(r2.data)) _iida = busyIntervals(r2.data.filter(x => x.staff_id === 2 || (x.staff_id == null && x.src !== "gcal" && x.src !== "inbox")));
+    if(!r2.error && Array.isArray(r2.data)){
+      // 宗田の予定（宗田担当の予約・カレンダー取り込み・振り分け待ち）の開始時刻を集め、busy_slots からそれだけ除く（所要時間は busy_slots のものを使う）
+      const soda = {}; r2.data.forEach(x => { if(!(x.staff_id === 2 || (x.staff_id == null && x.src !== "gcal" && x.src !== "inbox"))) soda[+new Date(x.starts_at)] = (soda[+new Date(x.starts_at)]||0) + 1; });
+      const keep = (r.data||[]).filter(x => { const k = +new Date(x.starts_at); if(soda[k]){ soda[k]--; return false; } return true; });
+      _iida = busyIntervals(keep);
+    }
   }catch(e){}
   BUSY[ds] = { iv: _db.concat(gc || []), ivDb: _iida, at: Date.now() };   // ivDb＝飯田のみの日に使う埋まり
   return BUSY[ds];
